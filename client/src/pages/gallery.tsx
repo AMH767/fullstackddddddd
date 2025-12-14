@@ -1,94 +1,65 @@
-import { motion } from "framer-motion";
-import vaseImg from "@assets/generated_images/elegant_ceramic_vase_on_a_pedestal.png";
-import platesImg from "@assets/generated_images/set_of_rustic_ceramic_plates.png";
-import sculptureImg from "@assets/generated_images/modern_artistic_ceramic_sculpture.png";
-import bowlsImg from "@assets/generated_images/collection_of_ceramic_bowls.png";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { useImageModal } from "@/components/ImageModal";
+import { useEffect } from "react";
 
-const galleryItems = [
-  { id: 1, title: "Midnight Vase", category: "Vases", image: vaseImg, size: "large" },
-  { id: 2, title: "Dinner Set No. 4", category: "Tableware", image: platesImg, size: "medium" },
-  { id: 3, title: "Abstract Form I", category: "Art", image: sculptureImg, size: "tall" },
-  { id: 4, title: "Nesting Bowls", category: "Tableware", image: bowlsImg, size: "medium" },
-  { id: 5, title: "Speckled Plate", category: "Tableware", image: platesImg, size: "medium" },
-  { id: 6, title: "Golden Accent Piece", category: "Art", image: sculptureImg, size: "large" },
+// Using real images from the user's site + placeholders for variety
+const galleryImages = [
+  { src: "https://raw.githubusercontent.com/AMH767/dataim/refs/heads/main/ph/rychnaya_lepka.jpg", title: "Ручная лепка", category: "Мастер-классы" },
+  { src: "https://raw.githubusercontent.com/AMH767/dataim/refs/heads/main/ph/goncharnih_kryg.jpg", title: "Гончарный круг", category: "Процесс" },
+  { src: "https://raw.githubusercontent.com/AMH767/api-data/refs/heads/main/kyrs_foto/art.jpg", title: "Арт-керамика", category: "Искусство" },
+  { src: "https://raw.githubusercontent.com/AMH767/api-data/refs/heads/main/kyrs_foto/vino.jpg", title: "Винная пятница", category: "Мероприятия" },
+  { src: "https://raw.githubusercontent.com/AMH767/dataim/refs/heads/main/ph/detskih_master_klass.jpg", title: "Детское творчество", category: "Дети" },
+  { src: "https://raw.githubusercontent.com/AMH767/dataim/refs/heads/main/ph/Svidanie.jpg", title: "Романтика", category: "Пары" },
+  { src: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?q=80&w=1000&auto=format&fit=crop", title: "Вазы", category: "Изделия" },
+  { src: "https://images.unsplash.com/photo-1565193566173-092e75df4143?q=80&w=1000&auto=format&fit=crop", title: "Текстуры", category: "Детали" },
+  { src: "https://images.unsplash.com/photo-1578749556924-4b4fe9fea0eb?q=80&w=1000&auto=format&fit=crop", title: "Глазурь", category: "Процесс" },
 ];
 
 export default function Gallery() {
+  const { openModal } = useImageModal();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   return (
-    <div className="bg-background min-h-screen py-24">
-      <div className="container mx-auto px-4">
-        
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-20">
-          <motion.span 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-accent uppercase tracking-widest text-sm font-bold mb-4 block"
-          >
-            Portfolio
-          </motion.span>
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="font-serif text-5xl md:text-6xl font-bold text-primary mb-6"
-          >
-            The Collection
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-muted-foreground text-lg"
-          >
-            A curated selection of our finest work, showcasing the interplay of texture, glaze, and form.
-          </motion.p>
-        </div>
+    <div className="min-h-screen flex flex-col bg-clay-100">
+      <Navbar />
+      
+      <main className="flex-1 pt-24 pb-16">
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-12">
+            <h1 className="text-4xl md:text-5xl font-serif font-bold text-clay-800 mb-4 animate-in slide-in-from-bottom-4">Галерея работ</h1>
+            <p className="text-lg text-clay-600 max-w-2xl mx-auto animate-in slide-in-from-bottom-4 delay-100">
+              Вдохновение, воплощенное в глине. Примеры работ наших учеников и мастеров.
+            </p>
+          </div>
 
-        {/* Gallery Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 auto-rows-[400px]">
-          {galleryItems.map((item, index) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className={`group relative overflow-hidden rounded-sm bg-secondary/20 cursor-pointer ${
-                item.size === "tall" ? "row-span-2" : ""
-              } ${item.size === "large" ? "md:col-span-2" : ""}`}
-            >
-              <img 
-                src={item.image} 
-                alt={item.title}
-                className="object-cover w-full h-full transition-transform duration-700 group-hover:scale-105"
-              />
-              
-              {/* Overlay */}
-              <div className="absolute inset-0 bg-primary/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center text-center p-6">
-                <span className="text-accent text-sm tracking-widest uppercase mb-2 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-100">
-                  {item.category}
-                </span>
-                <h3 className="text-white font-serif text-3xl font-bold transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-150">
-                  {item.title}
-                </h3>
+          <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
+            {galleryImages.map((img, idx) => (
+              <div 
+                key={idx} 
+                className="break-inside-avoid relative group rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 cursor-zoom-in animate-in fade-in slide-in-from-bottom-8 fill-mode-backwards"
+                style={{ animationDelay: `${idx * 100}ms` }}
+                onClick={() => openModal(img.src)}
+              >
+                <img 
+                  src={img.src} 
+                  alt={img.title} 
+                  className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                  <span className="text-clay-200 text-sm font-medium uppercase tracking-wider">{img.category}</span>
+                  <h3 className="text-white text-xl font-serif font-bold">{img.title}</h3>
+                </div>
               </div>
-            </motion.div>
-          ))}
+            ))}
+          </div>
         </div>
+      </main>
 
-        {/* Call to Action */}
-        <div className="mt-24 text-center border-t border-border pt-16">
-          <h3 className="font-serif text-3xl text-primary mb-6">Interested in a custom piece?</h3>
-          <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-            We accept a limited number of commissions each season. Contact us to discuss your vision.
-          </p>
-          <button className="bg-primary text-white px-8 py-4 rounded-full hover:bg-primary/90 transition-colors">
-            Start a Project
-          </button>
-        </div>
-
-      </div>
+      <Footer />
     </div>
   );
 }
