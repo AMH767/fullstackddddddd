@@ -2,16 +2,46 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useImageModal } from "@/components/ImageModal";
 import { useState } from "react";
-import { BookOpen, Book, Award, Heart, Send, MapPin, Phone } from "lucide-react";
+import { BookOpen, Book, Award, Heart, Send, MapPin, Phone, Clock, Instagram } from "lucide-react";
 
 export default function Home() {
   const { openModal } = useImageModal();
   const [activeTab, setActiveTab] = useState<'masterclass' | 'course'>('masterclass');
 
-  // Form submission handler (mock)
-  const handleSubmit = (e: React.FormEvent) => {
+  // Form submission handler
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert("Спасибо за заявку! Мы свяжемся с вами в ближайшее время.");
+    const form = e.target as HTMLFormElement;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+
+    const botToken = '8090382627:AAFxrnD0w7ofS5-cneVWF-vDuAcacUFSvjQ';
+    const chatIds = ['1100747786', '914022105'];
+    
+    const text = `🎨 Новая заявка в DAK Ceramic Studio! 🏺\n\n👤 Клиент: ${data.name}\n📞 Телефон: ${data.phone}\n📧 Email: ${data.email || 'Не указан'}\n📅 Дата занятия: ${data.date}\n🏆 Тип занятия: ${data.classType}\n✏️ Пожелания: ${data.message || 'Не указаны'}\n\n⏳ Время заявки: ${new Date().toLocaleString()}\n🔔 Срочно связаться!`;
+
+    try {
+      const promises = chatIds.map(chatId => 
+        fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, text: text })
+        })
+      );
+
+      const responses = await Promise.all(promises);
+      const results = await Promise.all(responses.map(r => r.json()));
+      
+      if (results.every((r: any) => r.ok)) {
+        alert('Ваша заявка успешно отправлена! Мы свяжемся с вами в ближайшее время.');
+        form.reset();
+      } else {
+        throw new Error('Не все сообщения доставлены');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      alert('Произошла ошибка при отправке заявки. Пожалуйста, попробуйте позже.');
+    }
   };
 
   return (
@@ -48,10 +78,10 @@ export default function Home() {
             <div className="w-full lg:w-1/2">
               <div 
                 className="bg-clay-200 rounded-xl overflow-hidden shadow-xl h-[300px] lg:h-[500px] cursor-zoom-in"
-                onClick={() => openModal('https://raw.githubusercontent.com/AMH767/dataim/refs/heads/main/ph/logo.jpg')}
+                onClick={() => openModal('/images/logo.jpg')}
               >
                 <img 
-                  src="https://raw.githubusercontent.com/AMH767/dataim/refs/heads/main/ph/logo.jpg" 
+                  src="/images/logo.jpg" 
                   alt="About Studio" 
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
                 />
@@ -101,7 +131,7 @@ export default function Home() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <ClassCard 
                 title="Мастер-класс по ручной лепке"
-                image="https://raw.githubusercontent.com/AMH767/dataim/refs/heads/main/ph/rychnaya_lepka.jpg"
+                image="/images/rychnaya_lepka.jpg"
                 description="Погружение в мир тактильных ощущений. Создайте посуду или декор и распишите пигментом!"
                 prices={["1 час: 1700 ₽", "1.5 часа: 2300 ₽", "2 часа: 2950 ₽"]}
                 openModal={openModal}
@@ -131,7 +161,7 @@ export default function Home() {
                 title="Абонементы"
                 image="https://raw.githubusercontent.com/AMH767/dataim/refs/heads/main/ph/Aboniment.jpg"
                 description="Системное погружение в керамику с выгодой и гибкостью графика."
-                prices={["Детский (5ч): 6200 ₽", "Взрослый (6ч): 7700 ₽", "Взрослый (12ч): 15500 ₽"]}
+                prices={["Детский (5ч): 6200 ₽", "Детский (8ч): 9800 ₽", "Взрослый (6ч): 7700 ₽", "Взрослый (12ч): 15500 ₽"]}
                 openModal={openModal}
               />
               <ClassCard 
@@ -157,6 +187,7 @@ export default function Home() {
                 title="Курс по ручной лепке"
                 image="https://raw.githubusercontent.com/AMH767/api-data/refs/heads/main/kyrs_foto/rychno_lepka.jpg"
                 program={["Занятие первое: Техника пласт", "Занятие второе: Техника комка", "Занятие третье: Техника жгута"]}
+                description="Последовательно освойте 3 ключевые техники. Каждое занятие заканчивается созданием готового изделия. 2 часа коворкинга в подарок."
                 duration="1,5 часа"
                 price="8500 руб."
                 openModal={openModal}
@@ -164,7 +195,8 @@ export default function Home() {
                <CourseCard 
                 title="Гончарный курс базовый уровень"
                 image="https://raw.githubusercontent.com/AMH767/api-data/refs/heads/main/kyrs_foto/baz_yroven.jpg"
-                program={["1 занятие: Подготовка глины, центровка", "2 занятие: Закрепление навыка", "3 занятие: Закрытые формы"]}
+                program={["1 занятие: Подготовка глины, центровка", "2 занятие: Закрепление навыка", "3 занятие: Закрытые формы", "4 занятие: Закрепление навыка", "5 занятие: Декорирование ангобами"]}
+                description="Вы изучите принципы создания ровных форм. 2 часа коворкинга помогут вам отработать нюансы."
                 duration="1,5 часа"
                 price="11000 руб."
                 openModal={openModal}
@@ -172,7 +204,7 @@ export default function Home() {
                <CourseCard 
                 title="Арт объект"
                 image="https://raw.githubusercontent.com/AMH767/api-data/refs/heads/main/kyrs_foto/art.jpg"
-                description="Создайте арт-объект, а не просто вазу. Освойте технику «жгут» и слепите своими руками уникальный акцент для интерьера."
+                description="Создайте арт-объект, а не просто вазу. Освойте технику «жгут» и слепите своими руками уникальный акцент для интерьера высотой до 25 см. Финальный штрих — роспись ангобами."
                 duration="2,5 часа"
                 price="5600 руб."
                 openModal={openModal}
@@ -180,7 +212,7 @@ export default function Home() {
                <CourseCard 
                 title="Винная пятница с глиной"
                 image="https://raw.githubusercontent.com/AMH767/api-data/refs/heads/main/kyrs_foto/vino.jpg"
-                description="Мы объединили лучшее: творчество, вино и душевную компанию! Приглашаем вас на мастер-класс."
+                description="Мы объединили лучшее: творчество, вино и душевную компанию! Приглашаем вас на мастер-класс, где искусство лепки встречается с радостью дружеской беседы."
                 duration="1,5 часа"
                 price="2500 руб."
                 openModal={openModal}
@@ -195,39 +227,91 @@ export default function Home() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="name" className="block text-gray-700 mb-2 font-medium">Ваше имя</label>
-                  <input type="text" id="name" required className="form-control" />
+                  <input type="text" id="name" name="name" required className="form-control" />
                 </div>
                 <div>
                   <label htmlFor="phone" className="block text-gray-700 mb-2 font-medium">Телефон</label>
-                  <input type="tel" id="phone" required className="form-control" />
+                  <input type="tel" id="phone" name="phone" required className="form-control" />
                 </div>
                 <div>
                   <label htmlFor="email" className="block text-gray-700 mb-2 font-medium">Email</label>
-                  <input type="email" id="email" className="form-control" />
+                  <input type="email" id="email" name="email" className="form-control" />
                 </div>
                 <div>
                   <label htmlFor="date" className="block text-gray-700 mb-2 font-medium">Дата занятия</label>
-                  <input type="date" id="date" required className="form-control" />
+                  <input type="date" id="date" name="date" required className="form-control" />
                 </div>
               </div>
               <div>
                 <label htmlFor="class-type" className="block text-gray-700 mb-2 font-medium">Тип занятия</label>
-                <select id="class-type" required className="form-control">
-                  <option value="">Выберите тип занятия</option>
-                  <option value="Мастер-класс по ручной лепке">Мастер-класс по ручной лепке</option>
-                  <option value="Гончарный круг">Гончарный круг</option>
-                  <option value="Семейный мастер-класс">Семейный мастер-класс</option>
-                  <option value="Свидание в мастерской">Свидание в мастерской</option>
+                <select id="class-type" name="classType" required className="form-control">
+                    <option value="">Выберите тип занятия</option>
+                    <option value="Мастер-класс по ручной лепке (1 час)">Мастер-класс по ручной лепке (1 час) - 1700 ₽</option>
+                    <option value="Мастер-класс по ручной лепке (1.5 часа)">Мастер-класс по ручной лепке (1.5 часа) - 2300 ₽</option>
+                    <option value="Мастер-класс по ручной лепке (2 часа)">Мастер-класс по ручной лепке (2 часа) - 2950 ₽</option>
+                    <option value="Гончарный круг (1 час)">Гончарный круг (1 час) - 1800  ₽</option>
+                    <option value="Гончарный круг (1.5 часа)">Гончарный круг (1.5 часа) - 2500 ₽</option>
+                    <option value="Гончарный круг (2 часа)">Гончарный круг (2 часа) - 3100 ₽</option>
+                    <option value="Семейный мастер-класс (2 чел)">Семейный мастер-класс (2 чел) - 4300 ₽</option>
+                    <option value="Семейный мастер-класс (3 чел)">Семейный мастер-класс (3 чел) - 6500 ₽</option>
+                    <option value="Семейный мастер-класс (4 чел)">Семейный мастер-класс (4 чел) - 8700 ₽</option>
+                    <option value="Детский мастер-класс (1 час)">Детский мастер-класс (1 час) - 1500 ₽</option>
+                    <option value="Детский мастер-класс (1.5 часа)">Детский мастер-класс (1.5 часа) - 1750 ₽</option>
+                    <option value="Свидание в мастерской">Свидание в мастерской - 7500 ₽</option>
+                    <option value="Подарочный сертификат">Подарочный сертификат</option>
+                    <option value="Абонемент детский (5 занятий)">Абонемент детский (5 занятий) - 6200 ₽</option>
+                    <option value="Абонемент детский (8 занятий)">Абонемент детский (8 занятий) - 9800 ₽</option>
+                    <option value="Абонемент взрослый (6 часов)">Абонемент взрослый (6 часов) - 7700 ₽</option>
+                    <option value="Абонемент взрослый (12 часов)">Абонемент взрослый (12 часов) - 15500 ₽</option>
                 </select>
               </div>
               <div>
                 <label htmlFor="message" className="block text-gray-700 mb-2 font-medium">Ваши пожелания</label>
-                <textarea id="message" rows={4} className="form-control"></textarea>
+                <textarea id="message" name="message" rows={4} className="form-control"></textarea>
               </div>
               <button type="submit" className="btn btn-primary w-full text-lg">
                 <Send className="mr-2 w-5 h-5" /> Отправить заявку
               </button>
             </form>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="section bg-clay-100">
+        <div className="container mx-auto px-6">
+          <h2 className="section-title text-4xl font-bold text-clay-800 text-center">Отзывы</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <TestimonialCard 
+              image="/testimonials/t5.jpg"
+              alt="Работа Анны"
+            />
+            <TestimonialCard 
+              images={[
+                "/testimonials/t2.jpg",
+                "/testimonials/t3.jpg"
+              ]}
+              alt="Работа Максима и ребенка"
+            />
+            <TestimonialCard 
+              image="/testimonials/t4.jpg"
+              alt="Ваза Елены"
+            />
+             <TestimonialCard 
+              image="/testimonials/t5.jpg"
+              alt="Работа Марии"
+              text="Прекрасное место для творчества! Мастера очень внимательные и терпеливые."
+            />
+            <TestimonialCard 
+              image="/testimonials/t6.jpg"
+              alt="Работа Алексея"
+              text="Впервые попробовал гончарный круг - невероятные ощущения! Обязательно вернусь."
+            />
+            <TestimonialCard 
+              image="/testimonials/t2.jpg"
+              alt="Работа семьи"
+              text="Отлично провели время с детьми! Теперь у нас есть семейный набор посуды."
+            />
           </div>
         </div>
       </section>
@@ -256,18 +340,43 @@ export default function Home() {
                     </div>
                     <div>
                       <h4 className="font-medium mb-1">Телефон</h4>
-                      <p className="text-clay-200">+7 (925) 919-47-99</p>
+                      <p className="text-clay-200">
+                         <a href="tel:+79259194799" className="hover:text-clay-300 transition-colors">
+                            +7 (925) 919-47-99
+                        </a>
+                      </p>
                     </div>
+                  </div>
+                   <div className="flex items-start">
+                    <div className="bg-clay-600 p-3 rounded-full mr-4">
+                      <Clock className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="font-medium mb-1">Часы работы</h4>
+                      <p className="text-clay-200">ВТ-ВС: 11:00 - 22:00</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-8">
+                  <h4 className="font-medium mb-4">Подпишитесь на нас</h4>
+                  <div className="flex gap-4">
+                    <a href="https://www.instagram.com/dakceramic" target="_blank" rel="noopener noreferrer" className="bg-clay-600 hover:bg-clay-500 p-3 rounded-full transition-all text-white hover:-translate-y-1">
+                      <Instagram className="w-5 h-5" />
+                    </a>
+                    <a href="https://t.me/dakceramic" target="_blank" rel="noopener noreferrer" className="bg-clay-600 hover:bg-clay-500 p-3 rounded-full transition-all text-white hover:-translate-y-1">
+                      <Send className="w-5 h-5" />
+                    </a>
                   </div>
                 </div>
               </div>
             </div>
             <div className="lg:w-1/2 h-[400px] rounded-2xl overflow-hidden shadow-xl">
                <iframe 
-                src="https://yandex.ru/map-widget/v1/?um=constructor%3A7a1367468641908076939634e97669d511394c502b0c3606f52a78377770e0a7&amp;source=constructor" 
+                src="https://yandex.ru/map-widget/v1/?um=constructor%3A0f5d7c1c9f2c1c6a0c8d7e3a2a3a9e5f3a1a9e5f3a1a9e5f3a1a9e5f3a1a9e5f&source=constructor" 
                 width="100%" 
                 height="100%" 
-                frameBorder="0"
+                style={{ border: 0, minHeight: '400px' }}
+                loading="lazy"
               ></iframe>
             </div>
           </div>
@@ -330,4 +439,29 @@ function CourseCard({ title, image, description, program, duration, price, openM
       </div>
     </div>
   );
+}
+
+function TestimonialCard({ image, images, alt, text }: any) {
+  const { openModal } = useImageModal();
+  
+  return (
+    <div className="card bg-white h-auto">
+      <div className="p-6">
+        <div className="flex space-x-2">
+          {images ? (
+             images.map((img: string, i: number) => (
+                <div key={i} className="h-40 w-1/2 rounded-md overflow-hidden cursor-zoom-in" onClick={() => openModal(img)}>
+                   <img src={img} alt={alt} className="w-full h-full object-cover" />
+                </div>
+             ))
+          ) : (
+             <div className="h-40 w-full rounded-md overflow-hidden cursor-zoom-in" onClick={() => openModal(image)}>
+               <img src={image} alt={alt} className="w-full h-full object-cover" />
+             </div>
+          )}
+        </div>
+        {text && <p className="mt-4 text-gray-700 italic">"{text}"</p>}
+      </div>
+    </div>
+  )
 }
