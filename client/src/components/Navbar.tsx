@@ -65,6 +65,12 @@ export default function Navbar() {
             </Link>
           </li>
           <li>
+            <Link href="/shop" className={`text-clay-800 font-medium hover:text-clay-500 transition-colors relative group ${location === "/shop" ? "text-clay-600" : ""}`}>
+              Лавка
+              <span className={`absolute bottom-0 left-0 h-0.5 bg-clay-500 transition-all ${location === "/shop" ? "w-full" : "w-0 group-hover:w-full"}`}></span>
+            </Link>
+          </li>
+          <li>
             <button onClick={() => scrollToSection("#contact")} className="text-clay-800 font-medium hover:text-clay-500 transition-colors relative group">
               Контакты
               <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-clay-500 transition-all group-hover:w-full"></span>
@@ -82,6 +88,7 @@ export default function Navbar() {
           <button onClick={() => scrollToSection("#about")} className="text-xl font-medium text-clay-800 hover:text-clay-500">О студии</button>
           <button onClick={() => scrollToSection("#classes")} className="text-xl font-medium text-clay-800 hover:text-clay-500">Мастер-классы</button>
           <Link href="/gallery" onClick={() => setIsOpen(false)} className="text-xl font-medium text-clay-800 hover:text-clay-500">Галерея</Link>
+          <Link href="/shop" onClick={() => setIsOpen(false)} className="text-xl font-medium text-clay-800 hover:text-clay-500">Лавка</Link>
           <button onClick={() => scrollToSection("#contact")} className="text-xl font-medium text-clay-800 hover:text-clay-500">Контакты</button>
         </div>
       </div>
